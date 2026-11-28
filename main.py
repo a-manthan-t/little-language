@@ -1,3 +1,6 @@
+# Technically type checking should happen after parsing
+# but in our grammar we make type errors syntax errors.
+
 from dataclasses import dataclass
 import operator
 import sys
@@ -5,11 +8,6 @@ from typing import Callable
 
 from lark import Lark, Transformer
 from lark.exceptions import LarkError, VisitError
-
-# Technically type checking should happen after parsing
-# but in this grammar we make type errors syntax errors.
-GRAMMAR = open("grammar.lark").read()
-
 
 @dataclass
 class Expr:
@@ -79,7 +77,7 @@ class Calculator(Transformer):
 # The code below is `Calculator().transform(parser.parse(input()))`
 # but with a REPL and error handling for convenience (courtesy of AI).
 def main() -> int | None:
-    parser = Lark(GRAMMAR, lexer="basic", parser="lalr")
+    parser = Lark.open("grammar.lark", rel_to=__file__, lexer="basic", parser="lalr")
     calculator = Calculator()
 
     prompt = "> " if sys.stdin.isatty() else ""
