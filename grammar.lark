@@ -1,0 +1,51 @@
+?start: iexpr
+     | bexpr
+
+?iexpr: iterm
+     | iexpr "+" iterm   -> add
+     | iexpr "-" iterm   -> sub
+
+?iterm: ifactor
+     | iterm "*" ifactor -> mul
+     | iterm "/" ifactor -> div
+     | iterm "%" ifactor -> mod
+
+?ifactor: iatom
+       | "-" ifactor    -> neg
+       | "+" ifactor    -> pos
+
+?iatom: INT
+     | "int" IDENT -> ivar
+     | "(" iexpr ")"
+
+?bexpr: bterm
+     | bexpr "||" bterm  -> oo
+
+?bterm: beq
+     | bterm "&&" beq -> aa
+
+?beq: bcmp
+   | beq "==" bcmp -> eqb
+   | beq "!=" bcmp -> neb
+
+?bcmp: bfactor
+   | iexpr "==" iexpr  -> eqi
+   | iexpr "!=" iexpr  -> ne
+   | iexpr "<"  iexpr  -> lt
+   | iexpr ">"  iexpr  -> gt
+   | iexpr "<=" iexpr  -> le
+   | iexpr ">=" iexpr  -> ge
+
+?bfactor: batom
+       | "!" bfactor -> nn
+
+?batom: BOOL
+     | "bool" IDENT -> bvar
+     | "(" bexpr ")"
+
+BOOL.1: "t" | "f"
+
+%import common.WS
+%import common.INT
+%import common.CNAME -> IDENT
+%ignore WS
