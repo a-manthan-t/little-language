@@ -1,49 +1,52 @@
-?start: iexpr
-     | bexpr
+?start: stmt
 
-?iexpr: iterm
-     | iexpr "+" iterm   -> add
-     | iexpr "-" iterm   -> sub
+?stmt: expr
+     | IDENT "=" stmt -> assign
+     | "->" stmt ("->" stmt)* -> then
+     | "if" expr "then" stmt "else" stmt "fi" -> cond
+     | "while" expr "do" stmt "od" -> loop
+     | PASS
 
-?iterm: ifactor
-     | iterm "*" ifactor -> mul
-     | iterm "/" ifactor -> div
-     | iterm "%" ifactor -> mod
+?expr: lor
 
-?ifactor: iatom
-       | "-" ifactor    -> neg
-       | "+" ifactor    -> pos
+?lor: land
+    | lor "||" land -> oo
 
-?iatom: INT
-     | "int" IDENT -> ivar
-     | "(" iexpr ")"
+?land: cmp
+     | land "&&" cmp -> aa
 
-?bexpr: bterm
-     | bexpr "||" bterm  -> oo
+?cmp: sum
+    | cmp "==" sum -> eq
+    | cmp "!=" sum -> ne
+    | cmp "<"  sum -> lt
+    | cmp ">"  sum -> gt
+    | cmp "<=" sum -> le
+    | cmp ">=" sum -> ge
 
-?bterm: beq
-     | bterm "&&" beq -> aa
+?sum: prod
+    | sum "+" prod -> add
+    | sum "-" prod -> sub
 
-?beq: bcmp
-   | beq "==" bcmp -> eqb
-   | beq "!=" bcmp -> neb
+?prod: unary
+     | prod "*" unary -> mul
+     | prod "/" unary -> div
+     | prod "%" unary -> mod
 
-?bcmp: bfactor
-   | iexpr "==" iexpr  -> eqi
-   | iexpr "!=" iexpr  -> ne
-   | iexpr "<"  iexpr  -> lt
-   | iexpr ">"  iexpr  -> gt
-   | iexpr "<=" iexpr  -> le
-   | iexpr ">=" iexpr  -> ge
+?unary: power
+      | "-" unary -> neg
+      | "+" unary -> pos
+      | "!" unary -> nn
 
-?bfactor: batom
-       | "!" bfactor -> nn
+?power: atom
+      | atom "^" unary -> pow
 
-?batom: BOOL
-     | "bool" IDENT -> bvar
-     | "(" bexpr ")"
+?atom: INT
+     | BOOL
+     | IDENT
+     | "(" expr ")"
 
-BOOL.1: "t" | "f"
+BOOL.1: /true\b/ | /false\b/
+PASS.1: /pass\b/
 
 %import common.WS
 %import common.INT
