@@ -8,7 +8,7 @@ class AnalyserException(Exception):
 
 class Analyser:
     def __init__(self):
-        self.types = {} # Variables cannot be shadowed in a child or parent scope
+        self.types = {}
         self.vars  = {}
 
     def type_check(self, node):
@@ -23,10 +23,10 @@ class Analyser:
 
                 return self.types[node]
             case Expr(_, _, in_types, out_type, children):
-                found = list(set(self.type_check(child) for child in children))
+                found = set(self.type_check(child) for child in children)
                 if len(found) != 1:
                     raise AnalyserException(f"All variables in `{node}` should be of the same type")
-                if found[0] not in in_types:
+                if found.pop() not in in_types:
                     raise AnalyserException(f"Invalid type for operator in `{node}`")
 
                 return out_type
@@ -34,31 +34,54 @@ class Analyser:
                 t = self.type_check(v)
 
                 if x in self.types and self.types[x] is not t:
-                        expected = getattr(self.types[x], "__name__", "statement")
-                        raise AnalyserException(f"Expected `{x}` to be a {expected}")
+                    expected = getattr(self.types[x], "__name__", "statement")
+                    raise AnalyserException(f"Expected `{x}` to be a {expected}")
 
                 self.types[x] = t
-                return t # `var x = var y = 3` is valid
+                return t # So that `x = y = 3` is valid
             case ThenStmt(ss):
-                return [self.type_check(s) for s in ss][-1]
+                final = None
+
+                for s in ss:
+                    copy = self.types.copy()
+                    try:
+                        final = self.type_check(s)
+                    except AnalyserException:
+                        self.types = copy
+                        raise
+
+                return final
             case CondStmt(c, t, e):
+                original = self.types.copy()
                 if self.type_check(c) is not bool:
                     raise AnalyserException(f"Condition `{c}` must be a boolean")
 
-                b1, b2 = self.type_check(t), self.type_check(e)
+                copy = self.types.copy() # In case variables are declared in the condition
+                try:
+                    b1 = self.type_check(t)
+                    self.types = copy
+                    b2 = self.type_check(e)
+                finally:
+                    self.types = original
+
                 if b1 is not b2:
                     raise AnalyserException(f"Branches in `{node}` must return the same type")
 
                 return b1
             case LoopStmt(c, b):
+                original = self.types.copy()
                 if self.type_check(c) is not bool:
                     raise AnalyserException(f"Condition `{c}` must be a boolean")
 
-                self.type_check(b)
+                try:
+                    self.type_check(b)
+                finally:
+                    self.types = original
 
         return None
 
 
+    # pre: analyser.type_check(node) has passed on the node
     def collapse(self, node):
         try:
             match node:
@@ -75,10 +98,17 @@ class Analyser:
                 case ThenStmt(ss):
                     return [self.collapse(s) for s in ss][-1]
                 case CondStmt(c, t, e):
-                    return self.collapse(t) if self.collapse(c) else self.collapse(e)
+                    copy = self.vars.copy()
+                    result = self.collapse(t) if self.collapse(c) else self.collapse(e)
+                    for k in self.vars.keys() - copy.keys():
+                        del self.vars[k]
+                    return result
                 case LoopStmt(c, b):
+                    copy = self.vars.copy()
                     while self.collapse(c):
                         self.collapse(b)
+                    for k in self.vars.keys() - copy.keys():
+                        del self.vars[k]
         except ZeroDivisionError:
             raise AnalyserException(f"Division by zero in `{node}`")
         except KeyError:

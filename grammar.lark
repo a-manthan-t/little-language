@@ -4,7 +4,7 @@
      | IDENT "=" stmt -> assign
      | "->" stmt ("->" stmt)* -> then
      | "if" expr "then" stmt "else" stmt "fi" -> cond
-     | "while" expr "do" stmt "od" -> loop
+     | "while" expr "do" stmt "done" -> loop
      | PASS
 
 ?expr: lor
@@ -24,8 +24,8 @@
     | cmp ">=" sum -> ge
 
 ?sum: prod
-    | sum "+" prod -> add
-    | sum "-" prod -> sub
+    | sum "+" prod  -> add
+    | sum "-" prod  -> sub
 
 ?prod: unary
      | prod "*" unary -> mul
@@ -33,17 +33,17 @@
      | prod "%" unary -> mod
 
 ?unary: power
-      | "-" unary -> neg
-      | "+" unary -> pos
-      | "!" unary -> nn
+      | "-" unary        -> neg
+      | "+" unary        -> pos
+      | "!" unary        -> nn
 
 ?power: atom
-      | atom "^" unary -> pow
+      | atom "^" unary    -> pow
 
 ?atom: INT
      | BOOL
      | IDENT
-     | "(" expr ")"
+     | "(" stmt ")"
 
 BOOL.1: /true\b/ | /false\b/
 PASS.1: /pass\b/

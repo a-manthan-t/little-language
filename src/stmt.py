@@ -55,7 +55,6 @@ class LoopStmt(Stmt):
 
 def stmt_factory(kind):
     def factory(_, children):
-        # If and false while statements can also get folded
         match kind:
             case "assign":
                 x, v = children
@@ -63,15 +62,9 @@ def stmt_factory(kind):
             case "then":
                 return ThenStmt(children)
             case "cond":
-                cond, b1, b2 = children
-                if type(cond) is bool:
-                    return b1 if cond else b2
-                return CondStmt(cond, b1, b2)
+                return CondStmt(*children)
             case "loop":
-                cond, body = children
-                if type(cond) is bool and not cond:
-                    return PassStmt()
-                return LoopStmt(cond, body)
+                return LoopStmt(*children)
             case _:
                 raise ValueError(f"Unsupported statement kind: {kind}")
 

@@ -1,6 +1,6 @@
 # A Little Programming Language
 
-This is a simple, strictly typed programming language implemented in Python and used via a REPL.
+This is a simple, strictly typed programming language implemented in Python with a REPL to use it in.
 
 Run the REPL with `uv`:
 
@@ -13,12 +13,12 @@ Sample:
 # Calculating factorials:
 i = 0
 f = 1
-while i < 5 do -> i = i + 1 -> f = f * i od
+while i < 5 do -> i = i + 1 -> f = f * i done
 f
 # 120
 ```
 
-Alternatively run inline with:
+Alternatively run a code string with:
 
 ```bash
 uv run main.py <<< "1 + 2 * 3"
@@ -35,7 +35,7 @@ x
 # Returns assigned value.
 x = y = 3
 
-while [cond] do [block] od
+while [cond] do [block] done
 
 # Returns last statement's value (branches must match type)
 if [cond] then [block] else [block] fi
