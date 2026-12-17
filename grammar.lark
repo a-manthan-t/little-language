@@ -29,7 +29,7 @@
 
 ?prod: unary
      | prod "*" unary -> mul
-     | prod "/" unary -> div
+     | prod "//" unary -> div
      | prod "%" unary -> mod
 
 ?unary: power

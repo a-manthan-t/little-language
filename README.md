@@ -46,5 +46,5 @@ pass
 # Sequence of statements
 -> [block] -> [block]
 
-# Usual math expressions are available
+# Usual math expressions are available (`//` is integer division)
 ```
