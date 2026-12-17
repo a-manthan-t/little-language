@@ -10,6 +10,17 @@ from src.errors import AnalyserException
 from src.transformer import Calculator
 
 
+def _configure_readline() -> None:
+    """Enable interactive line editing and in-session history for `input()`.
+
+    Does nothing when the platform has no `readline` module.
+    """
+    try:
+        import readline  # noqa: F401 - imported for its line-editing hook.
+    except ImportError:
+        return
+
+
 def main() -> int:
     """Run the read-eval-print loop and return the process exit code."""
     parser = Lark.open(
@@ -18,13 +29,16 @@ def main() -> int:
     calculator = Calculator()
     analyser = Analyser()
 
-    prompt = "> " if sys.stdin.isatty() else ""
+    interactive = sys.stdin.isatty()
+    prompt = "> " if interactive else ""
+    if interactive:
+        _configure_readline()
 
     while True:
         try:
             source = input(prompt)
         except (EOFError, KeyboardInterrupt):
-            if sys.stdin.isatty():
+            if interactive:
                 print()
             return 0
 
